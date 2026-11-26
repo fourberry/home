@@ -7,12 +7,15 @@
                 <h1>{{ project.title }}</h1>
                 <p class="fb-client">Client · {{ project.client }}</p>
                 <p class="lead fb-pre">{{ project.overview }}</p>
+                <div v-if="hasDetailedScope" class="fb-page-actions">
+                    <a class="btn btn-ghost" href="#project-scope">수행 범위 바로 보기</a>
+                </div>
             </div>
         </section>
 
         <section class="section section--ink">
             <div class="container">
-                <img class="fb-shot" :src="project.thumb" :alt="`${project.client} ${project.title} 화면`" />
+                <img class="fb-shot" :src="project.thumb" :alt="project.thumbAlt ?? `${project.client} ${project.title} 화면`" />
             </div>
         </section>
 
@@ -24,18 +27,27 @@
                 </div>
                 <div class="fb-prose">
                     <p>{{ project.background }}</p>
+                    <div v-if="project.demoUrl">
+                        <a class="btn btn-ghost" :href="project.demoUrl">공식 제품 데모 보기</a>
+                    </div>
                 </div>
             </div>
         </section>
 
         <section class="section section--alt">
-            <div class="fb-split container">
+            <div id="project-scope" class="fb-split container" tabindex="-1">
                 <div class="fb-split-side">
                     <span class="eyebrow">Scope · 수행 범위</span>
                     <h2>수행 범위.</h2>
                 </div>
                 <ol class="fb-scope">
-                    <li v-for="s in project.scope" :key="s">{{ s }}</li>
+                    <li v-for="item in project.scope" :key="typeof item === 'string' ? item : item.title">
+                        <template v-if="typeof item === 'string'">{{ item }}</template>
+                        <template v-else>
+                            <h3>{{ item.title }}</h3>
+                            <p>{{ item.description }}</p>
+                        </template>
+                    </li>
                 </ol>
             </div>
         </section>
@@ -102,6 +114,7 @@ if (!found) {
     throw createError({ statusCode: 404, statusMessage: '존재하지 않는 실적입니다.', fatal: true })
 }
 const project = found
+const hasDetailedScope = project.scope.some(item => typeof item !== 'string')
 
 // 같은 화면에 자기 자신이 다시 나오지 않게 걸러내고 3건만 보여줍니다.
 const others = computed(() => fbProjects.filter(p => p.id !== project.id).slice(0, 3))
@@ -119,3 +132,19 @@ useFbSeo({
     image: project.thumb,
 })
 </script>
+
+<style scoped>
+#project-scope {
+    scroll-margin-top: 96px;
+}
+
+.fb-scope h3 {
+    font-size: 18px;
+}
+
+.fb-scope p {
+    margin-top: 8px;
+    color: var(--ink-2);
+    line-height: 1.7;
+}
+</style>

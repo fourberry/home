@@ -10,6 +10,7 @@
         "dev": "nuxt dev",
         "generate": "nuxt generate",
         "preview": "nuxt preview",
+        "test:updates": "node --test scripts/validate-solution-updates.test.mjs",
         "postinstall": "nuxt prepare"
     },
     "dependencies": {

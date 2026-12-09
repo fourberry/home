@@ -415,6 +415,9 @@
             </div>
         </section>
 
+        <!-- 업데이트 기록: data/solution-updates.json. 항목이 없으면 렌더링되지 않습니다. 배경은 FAQ 와 번갈아 줍니다. -->
+        <FbUpdateLog solution-key="coconut" :name="solution.name" :alt="related.length === 0" />
+
         <FbCtaBand :inquiry-to="coconutInquiryHref" :title="`${solution.name} 도입을 검토 중이신가요?`" desc="현재 회원 구조와 연동할 서비스를 알려주시면 전환 방안과 일정을 제안드립니다." />
 
         <!-- 모바일에서도 설명서 다운로드와 문의에 바로 접근할 수 있습니다. -->
@@ -434,6 +437,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { findSolution } from '~/data/solutions'
 import { fbProjects } from '~/data/projects'
+import { getSolutionUpdates } from '~/data/solutionUpdates'
 import {
     coconutAi,
     coconutAuthFlows,
@@ -474,6 +478,8 @@ definePageMeta({
         { to: '#adoption', label: '도입 절차' },
         { to: '#download', label: '제품설명서' },
         { to: '#faq', label: 'FAQ' },
+        // 업데이트 기록이 있을 때만 앵커를 둡니다(섹션이 없으면 빈 링크가 되므로).
+        ...(getSolutionUpdates('coconut').length ? [{ to: '#update-log', label: '업데이트' }] : []),
     ],
 })
 

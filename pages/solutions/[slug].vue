@@ -107,6 +107,9 @@
             </div>
         </section>
 
+        <!-- 업데이트 기록: data/solution-updates.json. 항목이 없으면 렌더링되지 않습니다. 배경은 FAQ 와 번갈아 줍니다. -->
+        <FbUpdateLog :solution-key="solution.slug" :name="solution.name" :alt="related.length === 0" />
+
         <FbCtaBand :title="`${solution.name} 도입을 검토 중이신가요?`" />
     </div>
 </template>

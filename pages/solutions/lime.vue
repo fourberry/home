@@ -239,6 +239,9 @@
             </div>
         </section>
 
+        <!-- 업데이트 기록: data/solution-updates.json. 항목이 없으면 렌더링되지 않습니다. -->
+        <FbUpdateLog solution-key="lime" :name="solution.name" />
+
         <section class="section section--ink lime-contact">
             <div class="container">
                 <span class="eyebrow">Start with LIME</span>
@@ -270,6 +273,7 @@
 import { ref } from 'vue'
 import type FbImageGalleryViewer from '~/components/fb/FbImageGalleryViewer.vue'
 import { findSolution } from '~/data/solutions'
+import { getSolutionUpdates } from '~/data/solutionUpdates'
 import { limeHero, limeConsole, limeFacts, limeChannels, limeAdapter, limeFlow, limeStatuses, limeOperations, limeIntegration, limeAdoption } from '~/data/lime'
 
 // 기존 상세 주소와 검색 메타를 유지하며 브랜드 레이아웃을 적용합니다.
@@ -282,6 +286,8 @@ definePageMeta({
         { to: '#operations', label: '운영 관리' },
         { to: '#integration', label: '연동' },
         { to: '#faq', label: 'FAQ' },
+        // 업데이트 기록이 있을 때만 앵커를 둡니다(섹션이 없으면 빈 링크가 되므로).
+        ...(getSolutionUpdates('lime').length ? [{ to: '#update-log', label: '업데이트' }] : []),
     ],
 })
 

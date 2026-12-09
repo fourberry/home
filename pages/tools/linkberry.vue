@@ -204,12 +204,16 @@
                 </div>
             </div>
         </section>
+
+        <!-- 업데이트 기록: data/solution-updates.json 의 linkberry 키. 항목이 없으면 렌더링되지 않습니다. -->
+        <FbUpdateLog solution-key="linkberry" name="BerryLinker" />
     </div>
 </template>
 
 <script setup lang="ts">
 import { linkberryTool as solution, linkberryPath, linkberryRelease as release, linkberryMacTrial as macTrial, linkberryTerms } from '~/data/linkberry'
 import { fbCompany } from '~/data/company'
+import { getSolutionUpdates } from '~/data/solutionUpdates'
 
 definePageMeta({
     layout: 'brand',
@@ -220,6 +224,8 @@ definePageMeta({
         { to: '#download', label: '다운로드' },
         { to: '#terms', label: '이용 안내' },
         { to: '#faq', label: 'FAQ' },
+        // 업데이트 기록이 있을 때만 앵커를 둡니다(섹션이 없으면 빈 링크가 되므로).
+        ...(getSolutionUpdates('linkberry').length ? [{ to: '#update-log', label: '업데이트' }] : []),
     ],
 })
 const crumbs = [

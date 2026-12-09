@@ -18,22 +18,24 @@
 | 검사 | `node scripts/validate-solution-updates.mjs` (기본 모드), `--agent --base <파일>` (에이전트 모드), 테스트 `npm run test:updates` |
 | PR 검사 | [.github/workflows/solution-updates-check.yml](../.github/workflows/solution-updates-check.yml) — 데이터 파일을 바꾸는 PR 에서만 실행. 배포와 무관 |
 
-`collectedThrough`는 "이 날짜까지 수집·판단을 마쳤다"는 표시입니다. 항목을 쓰지 않은 주에도, 담당자가 PR 에서 줄을 지운 경우에도 앞으로 나아가므로 같은 변경을 다시 제안하지 않습니다.
+`collectedThrough`는 "이 날짜까지 수집·판단을 마쳤다"는 표시입니다. 제안이 병합되면 앞으로 나아가므로, 담당자가 PR 에서 줄을 지운 경우에도 같은 변경을 다시 제안하지 않습니다. 항목 날짜는 수집 기간의 마지막 날(실행 전날)입니다.
 
 ## 에이전트 절차
 
 예약 작업 지시문이 이 절을 따르라고 지시합니다. 아래 `<FORK>`는 홈페이지 fork 저장소(`소유자/저장소`)입니다.
 
-1. **실행일 확인**: `RUN_DATE=$(TZ=Asia/Seoul date +%F)`
+1. **날짜 확인**: `RUN_DATE=$(TZ=Asia/Seoul date +%F)`, `END_DATE=$(TZ=Asia/Seoul date -d yesterday +%F)`. 수집은 실행 전날(`END_DATE`) 23:59까지만 합니다. 실행 당일 변경까지 넣고 `collectedThrough`를 당일로 두면, 실행 뒤 같은 날 병합된 변경이 다음 주 수집 범위에서도 빠지기 때문입니다.
 2. **fork 동기화**: `gh api -X POST repos/<FORK>/merge-upstream -f branch=main` 후 `git fetch origin main`
 3. **미처리 제안 확인**: `git ls-remote --heads origin 'claude/solution-updates-*'`로 브랜치를 찾습니다. 브랜치의 `data/solution-updates.json`에서 어느 솔루션이든 `collectedThrough`가 `origin/main`보다 늦으면 지난 제안이 아직 병합되지 않은 것입니다. 이때는 아무것도 push하지 않고 "지난 제안 검토 대기"와 해당 브랜치 이름을 보고한 뒤 끝냅니다.
 4. **작업 브랜치**: `git checkout -B claude/solution-updates-$RUN_DATE origin/main`
-5. **수집**: 솔루션마다 `collectedThrough` 다음 날 00:00부터 `RUN_DATE` 23:59(KST)까지, 지시문의 대응표에 있는 제품 저장소에서 모읍니다. GraphQL 과 `gh pr` 명령은 막혀 있으므로 REST(`gh api`)를 씁니다.
+5. **수집**: 솔루션마다 `collectedThrough` 다음 날 00:00부터 `END_DATE` 23:59(KST)까지, 지시문의 대응표에 있는 제품 저장소에서 모읍니다. GraphQL 과 `gh pr` 명령은 막혀 있으므로 REST(`gh api`)를 씁니다.
     - 기본 브랜치 커밋: `repos/<제품 저장소>/commits?since=...&until=...&per_page=100` (`--paginate`)
     - 병합된 PR: `repos/<제품 저장소>/pulls?state=closed&sort=updated&direction=desc&per_page=100` 중 `merged_at`이 기간 안인 것
     - 릴리스: `repos/<제품 저장소>/releases?per_page=20` 중 `published_at`이 기간 안인 것
-6. **작성**: 아래 "요약 기준"에 따라 솔루션별로 새 항목 `{ "date": RUN_DATE, "items": [...] }`를 `entries` 맨 앞에 추가합니다. 쓸 내용이 없으면 항목을 만들지 않습니다. 네 솔루션 모두 `collectedThrough`를 `RUN_DATE`로 바꿉니다. 기존 항목은 고치거나 지우지 않습니다.
-7. **검사**: `git show origin/main:data/solution-updates.json > /tmp/base.json` 후 `node scripts/validate-solution-updates.mjs --agent --base /tmp/base.json`. 실패하면 문장을 고쳐 다시 검사합니다. 세 번 고쳐도 실패하면 push하지 않고 오류를 보고합니다.
+6. **작성**: 아래 "요약 기준"에 따라 솔루션별로 새 항목 `{ "date": END_DATE, "items": [...] }`를 `entries` 맨 앞에 추가합니다. 쓸 내용이 없으면 항목을 만들지 않습니다. 기존 항목은 고치거나 지우지 않고, `date`·`items` 외의 필드를 넣지 않습니다(근거는 10단계 보고에만 씁니다).
+    - **네 솔루션 모두 새 항목이 없으면** 아무것도 커밋·push하지 않고 "이번 주 공개할 변경 없음"과 솔루션별 사유를 보고한 뒤 끝냅니다. `collectedThrough`만 바꾼 제안으로 담당자를 번거롭게 하지 않기 위해서입니다. 이 경우 다음 실행이 같은 기간을 다시 판단합니다.
+    - 하나라도 새 항목이 있으면 네 솔루션 모두 `collectedThrough`를 `END_DATE`로 바꿉니다.
+7. **검사**: `git show origin/main:data/solution-updates.json > /tmp/base.json` 후 `node scripts/validate-solution-updates.mjs --agent --base /tmp/base.json`. 환경 변수 `SOLUTION_UPDATES_DENYLIST`가 없으면 검사가 실패합니다. 이때는 push하지 않고 "비공개 이름 목록 미설정"을 보고합니다. 실패하면 문장을 고쳐 다시 검사합니다. 세 번 고쳐도 실패하면 push하지 않고 오류를 보고합니다.
 8. **빌드 확인**: `npm install --no-audit --no-fund` 후 `npm run generate`. 이 저장소는 `package-lock.json`이 `package.json`과 맞지 않아 `npm ci`가 실패하므로 배포 워크플로와 같은 `npm install`을 씁니다. 실패하면 push하지 않고 보고합니다.
 9. **커밋·push**: **`data/solution-updates.json` 하나만** 커밋합니다(`npm install`이 바꾼 `package-lock.json`은 커밋하지 않습니다). 커밋 메시지는 `Update solution timeline $RUN_DATE`. `git push origin claude/solution-updates-$RUN_DATE`.
 10. **근거 보고**: 세션의 마지막 메시지에 아래 형식으로 남깁니다.
@@ -42,7 +44,7 @@
 
 ```text
 실행일: 2026-12-14 · 브랜치: claude/solution-updates-2026-12-14
-수집 기간: 솔루션별 시작일 ~ 2026-12-14
+수집 기간: 솔루션별 시작일 ~ 2026-12-13 (항목 날짜 2026-12-13)
 
 [COCONUT]
 - 요약 줄: 관리 화면에서 로그인 기록을 기간별로 찾을 수 있게 했습니다.
@@ -83,7 +85,7 @@
 1. 실행 완료 알림을 받으면 실행 화면에서 요약 줄과 근거 보고를 확인합니다. 알림이 없는 주에는 예약 상태를 확인합니다(GitHub 연결이 끊기면 최대 72시간 건너뛴 뒤 예약이 꺼집니다).
 2. fork 의 `claude/solution-updates-YYYY-MM-DD` 브랜치에서 원본 `main`으로 PR 을 엽니다(GitHub 의 "Compare & pull request"). PR 설명에도 공개 가능한 내용만 씁니다.
 3. 고칠 문장은 PR 에서 고치고, 공개하지 않을 줄은 지웁니다. PR 검사가 다시 돕니다.
-4. 전체를 반려하면 PR 을 닫고 **fork 의 해당 브랜치를 삭제합니다.** 삭제하지 않으면 다음 실행이 "검토 대기"로 건너뜁니다.
+4. 문장을 전부 반려할 때도 **새 줄을 모두 지우고 병합합니다.** 그래야 `collectedThrough`가 앞으로 나아가 다음 주에 같은 변경을 다시 제안하지 않습니다(화면에는 변화가 없습니다). PR 을 닫고 fork 의 브랜치를 삭제하는 것은 실행 자체가 잘못된 경우에만 합니다. 이때 같은 기간은 다음 실행이 다시 다룹니다. 브랜치를 남겨 두면 다음 실행이 "검토 대기"로 건너뜁니다.
 5. 병합하면 배포 워크플로가 운영에 반영합니다. 배포 후 변경된 솔루션 페이지가 정상 응답하는지 확인합니다.
 
 근거 기록: 주간 업데이트 줄은 [CLAUDE.md](../CLAUDE.md)의 "새 주장의 근거는 `docs/`에 기록" 규칙의 예외입니다. 담당자가 실행 화면의 근거 보고를 확인하고 PR 을 병합하는 것을 근거 확인으로 봅니다.
@@ -95,7 +97,7 @@
 1. 개인 계정에 `fourberry/home`의 fork 를 만듭니다.
 2. 제품 저장소 4개와 fork 에 접근할 수 있도록 Claude GitHub App 을 각 계정·조직에 설치하거나, CLI 에서 `/web-setup`을 실행합니다.
 3. 각 제품 저장소의 기본 브랜치 보호 여부를 확인합니다(에이전트는 연결된 저장소에 쓸 권한을 갖게 됩니다).
-4. 클라우드 환경에 환경 변수 `SOLUTION_UPDATES_DENYLIST`를 설정합니다. 값은 비공개 저장소 이름과 내부 작업명을 쉼표로 구분한 목록입니다.
+4. 클라우드 환경에 환경 변수 `SOLUTION_UPDATES_DENYLIST`를 설정합니다. 값은 비공개 저장소 이름과 내부 작업명을 쉼표로 구분한 목록입니다. 없으면 에이전트 모드 검사가 실패해 push되지 않습니다.
 5. 예약 작업을 만듭니다: 저장소는 fork + 제품 저장소 4개(**원본 `fourberry/home`은 연결하지 않음**), 일정은 `CRON_TZ=Asia/Seoul 7 9 * * 1`(매주 월요일 09:07), 지시문은 아래 템플릿. 처음에는 꺼 둔 상태로 만듭니다.
 6. "Run now"로 수동 실행해 다음을 확인한 뒤 예약을 켭니다.
     - 원본 저장소로의 push·PR 생성이 거부되는지

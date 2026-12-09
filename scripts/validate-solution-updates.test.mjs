@@ -8,6 +8,9 @@ const seed = JSON.parse(readFileSync(new URL('../data/solution-updates.json', im
 
 const clone = value => structuredClone(value)
 
+// 에이전트 모드는 비공개 이름 목록이 있어야 동작합니다.
+const AGENT = { agent: true, denylist: ['private-name'] }
+
 // 기본 형태: coconut 에만 항목을 넣은 데이터
 const withEntries = (entries, collectedThrough = '2026-12-14') => {
     const data = clone(seed)
@@ -70,6 +73,28 @@ test('accepts ordinary customer sentences', () => {
     assert.deepEqual(validateUpdates(withEntries([entry('2026-12-14', lines)])), [])
 })
 
+test('accepts platform lists, framework names and plain numbers', () => {
+    const lines = ['Windows/macOS/Linux 설치 파일을 함께 제공합니다.', 'Node.js 22 환경을 지원합니다.', 'Vue.js 화면의 응답 속도를 개선했습니다.', '1000000건 발송을 안정적으로 처리합니다.']
+    assert.deepEqual(validateUpdates(withEntries([entry('2026-12-14', lines)])), [])
+})
+
+test('still rejects source file names', () => {
+    for (const line of ['main.js 수정', 'server.ts 정리', 'README.md 갱신']) {
+        assert.ok(validateUpdates(withEntries([entry('2026-12-14', [line])])).length > 0, line)
+    }
+})
+
+test('rejects unknown fields inside an entry', () => {
+    const data = withEntries([{ date: '2026-12-14', items: ['검색 기능을 개선했습니다.'], note: '내부 근거' }])
+    assert.ok(validateUpdates(data).length > 0)
+})
+
+test('agent mode requires a denylist', () => {
+    const base = clone(seed)
+    const errors = validateUpdates(clone(seed), { base, agent: true, denylist: [] })
+    assert.ok(errors.length > 0)
+})
+
 test('rejects denylisted names case-insensitively', () => {
     const data = withEntries([entry('2026-12-14', ['Secret-Repo 개선'])])
     assert.deepEqual(validateUpdates(data), [])
@@ -83,20 +108,20 @@ test('rejects duplicate dates', () => {
 test('agent mode allows only new entries on top', () => {
     const base = withEntries([entry('2026-12-07')], '2026-12-07')
     const ok = withEntries([entry('2026-12-14', ['예약 발송 화면을 더 빠르게 열 수 있게 했습니다.']), entry('2026-12-07')], '2026-12-14')
-    assert.deepEqual(validateUpdates(ok, { base, agent: true }), [])
+    assert.deepEqual(validateUpdates(ok, { base, ...AGENT }), [])
 
     const edited = withEntries([entry('2026-12-14'), entry('2026-12-07', ['다른 문장으로 바꿨습니다.'])], '2026-12-14')
-    assert.ok(validateUpdates(edited, { base, agent: true }).length > 0, 'edited old entry')
+    assert.ok(validateUpdates(edited, { base, ...AGENT }).length > 0, 'edited old entry')
 
     const removed = withEntries([entry('2026-12-14')], '2026-12-14')
-    assert.ok(validateUpdates(removed, { base, agent: true }).length > 0, 'removed old entry')
+    assert.ok(validateUpdates(removed, { base, ...AGENT }).length > 0, 'removed old entry')
 
     const notNewer = withEntries([entry('2026-12-07', ['새 문장입니다.']), entry('2026-12-07')], '2026-12-14')
-    assert.ok(validateUpdates(notNewer, { base, agent: true }).length > 0, 'new entry not newer')
+    assert.ok(validateUpdates(notNewer, { base, ...AGENT }).length > 0, 'new entry not newer')
 
     const backwards = withEntries([entry('2026-12-07')], '2026-12-07')
     backwards.lime.collectedThrough = '2026-12-01'
-    assert.ok(validateUpdates(backwards, { base, agent: true }).length > 0, 'collectedThrough moved back')
+    assert.ok(validateUpdates(backwards, { base, ...AGENT }).length > 0, 'collectedThrough moved back')
 })
 
 test('agent mode requires base', () => {
@@ -107,7 +132,7 @@ test('agent mode rejects release overclaims', () => {
     for (const line of ['정식 출시했습니다.', '정식 버전을 배포했습니다.']) {
         const data = withEntries([entry('2026-12-14', [line])])
         const base = clone(seed)
-        assert.ok(validateUpdates(data, { base, agent: true }).length > 0, line)
+        assert.ok(validateUpdates(data, { base, ...AGENT }).length > 0, line)
         assert.deepEqual(validateUpdates(data), [], `default mode: ${line}`)
     }
 })

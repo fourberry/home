@@ -3,6 +3,7 @@
 //  - 에이전트 모드(--agent --base <원본 main 의 같은 파일>): 새 항목 추가만 허용하고 과장 표현도 막습니다.
 //    주간 업데이트 에이전트가 push 하기 전에 반드시 실행합니다. 절차는 docs/solution-updates.md
 //  - 비공개 저장소 이름은 공개 저장소에 둘 수 없으므로 SOLUTION_UPDATES_DENYLIST(쉼표 구분) 환경 변수로 받습니다.
+//    에이전트 모드에서는 필수이고, 기본 모드(fork PR 검사 등 Secret 이 없는 곳)에서는 있을 때만 검사합니다.
 //
 // 실행: node scripts/validate-solution-updates.mjs [--agent --base <경로>] [파일 경로]
 
@@ -20,10 +21,11 @@ const FORBIDDEN_PATTERNS = [
     { re: /https?:\/\/|www\./i, reason: 'URL' },
     { re: /[\w.+-]+@[\w-]+\.[\w.]+/, reason: '이메일' },
     { re: /\b\d{1,3}(\.\d{1,3}){3}\b/, reason: 'IP 주소' },
-    { re: /[\w.-]+\/[\w.-]+\//, reason: '파일 경로' },
     { re: /\\/, reason: '파일 경로' },
-    { re: /\b[\w-]+\.(ts|js|mjs|vue|java|kt|py|json|ya?ml|md|sql|sh|gradle|xml)\b/i, reason: '파일 이름' },
-    { re: /\b[0-9a-f]{7,40}\b/, reason: '커밋 해시' },
+    // Node.js·Vue.js 같은 기술 이름은 고객 문구에 쓰일 수 있어 제외합니다.
+    { re: /\b(?!(?:node|vue|next|nuxt|express|three)\.js\b)[\w-]+\.(ts|js|mjs|vue|java|kt|py|json|ya?ml|md|sql|sh|gradle|xml)\b/i, reason: '파일 이름' },
+    // 숫자만 있는 값(건수 등)은 해시로 보지 않도록 영문자가 하나 이상 있어야 합니다.
+    { re: /\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/, reason: '커밋 해시' },
     { re: /\b(?!(AES|SHA|RSA|UTF|ISO|TLS)-)[A-Z][A-Z0-9]+-\d+\b/, reason: '작업 번호' },
     { re: /#\d+/, reason: '이슈·PR 번호' },
     { re: /^\s*(feat|fix|chore|refactor|docs|test|ci|build|perf|style)(\([^)]*\))?!?:/i, reason: '커밋 접두어' },
@@ -76,6 +78,9 @@ function checkSolution(key, value, options) {
             errors.push(`${key} · ${date} · 날짜 형식이 잘못됐습니다`)
             return
         }
+        // date·items 외의 필드는 검사를 거치지 않고 공개되므로 허용하지 않습니다.
+        const extraFields = Object.keys(entry).filter(k => k !== 'date' && k !== 'items')
+        if (extraFields.length) errors.push(`${key} · ${date} · 알 수 없는 필드: ${extraFields.join(', ')}`)
         if (seen.has(date)) errors.push(`${key} · ${date} · 같은 날짜 항목이 이미 있습니다`)
         seen.add(date)
         const prev = value.entries[index - 1]?.date
@@ -130,6 +135,8 @@ export function validateUpdates(next, { base = null, agent = false, denylist = [
 
     if (agent) {
         if (!isPlainObject(base)) return [...errors, '에이전트 모드에는 비교 기준(--base)이 필요합니다']
+        // 에이전트는 공개 fork 에 push 하므로 비공개 이름 검사를 건너뛸 수 없습니다.
+        if (denylist.length === 0) return [...errors, '에이전트 모드에는 SOLUTION_UPDATES_DENYLIST(비공개 이름 목록)가 필요합니다']
         if (errors.length) return errors
         for (const key of UPDATE_KEYS) {
             const baseValue = base[key]
@@ -163,7 +170,6 @@ function main(argv) {
         .split(',')
         .map(name => name.trim())
         .filter(Boolean)
-    if (agent && denylist.length === 0) console.warn('경고: SOLUTION_UPDATES_DENYLIST 가 비어 있어 비공개 이름 검사를 건너뜁니다')
 
     let next
     let base = null

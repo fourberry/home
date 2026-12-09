@@ -1,0 +1,33 @@
+# .github/workflows/solution-updates-check.yml
+#
+# 솔루션 업데이트 타임라인(data/solution-updates.json)을 바꾸는 PR 을 검사합니다.
+# 담당자가 PR 에서 문장을 고친 뒤에도 형식과 금지 표현을 다시 확인하기 위한 것입니다.
+# 운영 배포(deploy.yml)와는 별개이며 배포를 막거나 실행하지 않습니다.
+# fork 에서 온 PR 에는 Secret 이 전달되지 않으므로 비공개 이름 검사는 하지 않습니다(에이전트가 push 전에 수행).
+
+name: Check solution updates
+
+on:
+    pull_request:
+        paths:
+            - 'data/solution-updates.json'
+            - 'scripts/validate-solution-updates*.mjs'
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+            - name: Setup Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '22'
+            # 외부 패키지를 쓰지 않으므로 의존성 설치는 하지 않습니다.
+            - name: Validator tests
+              run: npm run test:updates
+            - name: Validate timeline data
+              run: node scripts/validate-solution-updates.mjs

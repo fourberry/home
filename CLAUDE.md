@@ -78,6 +78,13 @@ SSR·첫 렌더에서 `false` 라 정적 HTML 은 항상 전부 펼쳐진 상태
 `pages/solutions/{slug}.vue` 를 만들면 됩니다. `brand` 가 없는 solution 에 브랜드 레이아웃을 지정하면
 레이아웃이 의도적으로 에러를 냅니다.
 
+#### 솔루션 업데이트 타임라인
+
+COCONUT·LIME·MUSCAT·BerryLinker 페이지의 "업데이트 기록"은 [data/solution-updates.json](data/solution-updates.json)이 정본이고,
+[components/fb/FbUpdateLog.vue](components/fb/FbUpdateLog.vue)가 각 페이지 FAQ 뒤에 그립니다. 항목이 없으면 섹션과 헤더 앵커가 나오지 않습니다.
+갱신안은 매주 클라우드 예약 에이전트가 **홈페이지 fork 저장소의 `claude/` 브랜치에만** 올리고, 담당자가 PR로 확인·병합합니다.
+이 파일을 고치면 `node scripts/validate-solution-updates.mjs`로 검사하세요. 절차와 공개 기준은 [docs/solution-updates.md](docs/solution-updates.md)에 있습니다.
+
 **솔루션·실적을 추가하면 하위 페이지가 자동으로 생깁니다.**
 [nuxt.config.ts](nuxt.config.ts)의 `nitro.prerender.routes`가 두 데이터 배열에서 경로를 뽑아내기
 때문입니다. 그래서 이 두 파일에는 **Nuxt 전용 API를 쓰면 안 됩니다**(nuxt.config가 import 하므로 순수 데이터만).
@@ -217,6 +224,8 @@ AEO(Answer Engine Optimization, 답변형 검색 최적화)에 미치는 영향�
 - **확인된 사실만 공개하기:** 실적의 수행 주체·기간, 구성원의 이전 회사 경력과 포베리의 실적을 구분합니다.
   개발 중인 제품은 상태를 표시하고, 성능·가격·지원 수준·AI 역량·정량 성과를 근거 없이 단정하지 않습니다.
   새 주장의 근거와 미확인 사항은 `docs/`에 기록하고, 미확인 사실은 추정해 채우지 않습니다.
+  예외: `data/solution-updates.json`의 주간 업데이트 줄은 공개 저장소에 비공개 저장소명을 남기지 않도록, 담당자가 예약 작업 실행 화면의
+  근거 보고를 확인하고 PR을 병합하는 것을 근거 확인으로 봅니다. 그 밖의 공개 기준은 그대로 적용합니다([운영 안내](docs/solution-updates.md)).
   비공개 프로젝트명·내부 경로·정책 원문·비밀정보는 공개 본문뿐 아니라 메타·JSON-LD·번들에도 포함하지 않습니다.
 - **데이터와 설명의 일치:** 회사·제품·실적·AI 활용 소개는 기존 `data/` 정본을 재사용합니다.
   홈 요약·상세 페이지·FAQ·메타·JSON-LD가 같은 사실과 상태를 설명해야 합니다.

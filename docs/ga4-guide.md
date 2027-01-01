@@ -24,7 +24,7 @@ flowchart LR
 | 필수 입력 검증을 통과한 전송 시도 | `contact_submit_attempt` | 위 상담 진입 값 | 실제 요청을 시도한 횟수. 입력 오류·단순 폼 방문은 제외 |
 | 문의 API 성공 응답 | `generate_lead` (기존 확장) | 위 상담 진입 값 + 기존 선택 항목 | 홈페이지 문의 접수 성공. 계약·매출·최종 메일 전달 성공과는 구분 |
 | 전송 실패 | `contact_submit_failed` (기존 확장) | 위 상담 진입 값 + `inquiry_type` | 첨부 처리나 API 전송 오류 점검 |
-| 전화·이메일 클릭 | `contact_channel_click` (기존) | `channel`, `link_location` | 통화 연결·메일 발송 완료가 아닌 클릭 |
+| 전화·이메일·인스타그램 클릭 | `contact_channel_click` (기존 확장) | `channel`: `tel`, `email`, `instagram` / `link_location` | 통화 연결·메일 발송 완료가 아닌 클릭. `instagram`은 푸터의 공식 계정 방문 클릭이며 문의 의사로 보지 않으므로, 연락 클릭을 집계할 때는 `channel`로 나눠 봄 |
 
 `contact_cta_click`은 이번 AI 소개 페이지의 상단·하단 상담 버튼에 추가했습니다. 다른 페이지의 모든 상담 버튼을 포괄하는 이벤트는 아닙니다.
 기존 솔루션의 `solution_inquiry_click` 이벤트와 문의 성공·실패 이벤트는 유지합니다.

@@ -55,6 +55,8 @@ export const fbCompany = {
     email: 'fourberry@fourberry.co.kr',
     /** 채용 문의 전용 주소 (FAQ 참조) */
     recruitEmail: 'fourberry@fourberry.co.kr',
+    /** 공식 인스타그램(@fourberry.co). 푸터 링크와 구조화 데이터의 sameAs 가 같은 값을 씁니다. */
+    instagramUrl: 'https://www.instagram.com/fourberry.co/',
     address: {
         postalCode: '07205',
         region: '서울특별시',

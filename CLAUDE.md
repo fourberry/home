@@ -280,7 +280,8 @@ AEO(Answer Engine Optimization, 답변형 검색 최적화)에 미치는 영향�
   `solution: 'ALL'`, `link_location: 'solutions_footer'` 로 보내고, 솔루션별 관심은 상세·브랜드 페이지의
   같은 이벤트로 봅니다(브랜드 페이지는 `link_location` `brand_header`·`hero`·`pilot`·`mobile_bar`)
 - `contact_channel_click` — 전화·이메일 링크. [FbContact.vue](components/fb/FbContact.vue)와
-  [AppFooter.vue](components/AppFooter.vue) 양쪽에 있으며 `link_location`으로 위치를 구분
+  [AppFooter.vue](components/AppFooter.vue) 양쪽에 있으며 `link_location`으로 위치를 구분.
+  푸터의 공식 인스타그램 링크도 `channel: 'instagram'`으로 같은 이벤트를 쓰며, 문의 의사로 집계하지 않음
 - `ai_workflow_link_click` / `ai_workflow_navigation` — AI 소개 링크 및 목차·실적 링크 클릭.
   [useAiWorkflowTracking.ts](composables/useAiWorkflowTracking.ts)에서 고정된 구분 값으로 관리
 - `contact_cta_click` — AI 소개 페이지의 상단·하단 상담 버튼 클릭. 문의 성공과 구분

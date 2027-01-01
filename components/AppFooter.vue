@@ -8,6 +8,21 @@
                         FOURBERRY
                     </div>
                     <p class="footer-brand-sub">한 발 앞선 IT 서비스로 고객의 경험과 가치를 우선합니다. making sweet and sour software.</p>
+                    <a
+                        class="footer-social"
+                        :href="fbCompany.instagramUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Instagram — 포베리 공식 계정 (새 창)"
+                        @click="trackContactChannel('instagram')"
+                    >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="2" width="20" height="20" rx="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M17.5 6.5h.01" />
+                        </svg>
+                        Instagram
+                    </a>
                 </div>
                 <!-- 푸터의 내부 링크는 사람에게도 쓸모가 있지만, 검색엔진이 하위 페이지를
                      발견하는 경로이기도 합니다. 새 페이지를 만들면 여기에도 추가하세요. -->
@@ -64,12 +79,21 @@ const year = new Date().getFullYear()
 const { trackEntry } = useAiWorkflowTracking()
 
 // 문의 섹션(FbContact.vue)과 같은 이벤트를 쓰되 link_location 으로 위치를 구분합니다.
-const trackContactChannel = (channel: 'tel' | 'email') => {
+const trackContactChannel = (channel: 'tel' | 'email' | 'instagram') => {
     useTrackEvent('contact_channel_click', { channel, link_location: 'footer' })
 }
 </script>
 
 <style scoped>
+.footer-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
 .footer-tools-heading {
     margin-top: 24px;
 }

@@ -35,6 +35,8 @@ export const orgJsonLd = (): JsonLdNode => ({
     url: abs('/'),
     logo: `${SITE_URL}/images/logo.png`,
     image: `${SITE_URL}/og/cover.jpg`,
+    // 같은 회사가 운영하는 공식 외부 계정. 푸터에 실제로 보이는 링크만 넣습니다.
+    sameAs: [fbCompany.instagramUrl],
     email: fbCompany.email,
     telephone: fbCompany.tel,
     foundingDate: fbCompany.foundingDate,

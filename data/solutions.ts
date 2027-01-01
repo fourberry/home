@@ -94,15 +94,15 @@ export const fbSolutions: FbSolution[] = [
         tag: 'IAM · SSO · OAuth2 / OIDC',
         // 홈·목록에도 최신 공통 콘솔 화면을 사용합니다.
         image: '/images/solutions/coconut/cover-202611.jpg',
-        desc: '사용자 로그인과 서버 간 API 인증을 연결하는 OAuth2·OIDC 기반 통합 인증 솔루션입니다. MFA·토큰·세션·감사 기록을 관리하며, AI 도구의 접근 인증과 권한 통제도 개발·검증하고 있습니다.',
+        desc: '사용자 로그인과 서버 간 API 인증을 연결하는 OAuth2·OIDC 기반 SSO 통합 인증 솔루션입니다. MFA·토큰·세션·감사 기록을 관리하며, AI 도구의 접근 인증과 권한 통제도 개발·검증하고 있습니다.',
         feats: [
             { t: '멀티테넌트', d: '여러 조직을 단일 시스템에서' },
             { t: '로그인·API 인증', d: 'OAuth2 · OIDC · Client Credentials' },
             { t: '계정·토큰 보안', d: 'MFA · 토큰 갱신 · 세션 종료 · 감사 이력' },
             { t: 'AI 인증 통제(검증 중)', d: 'MCP 연결의 사용자 동의 · 대상 · 권한 범위 제한' },
         ],
-        seoTitle: 'SSO·계정 보안과 AI 접근 인증 | COCONUT (코코넛)',
-        seoDescription: '코코넛은 SSO 로그인과 서버 간 API 인증, MFA, 토큰·세션·감사 기록을 관리합니다. 최신 콘솔과 MCP 기반 AI 접근 인증·권한 통제의 개발 검증 범위를 확인하세요.',
+        seoTitle: 'SSO 솔루션 구축·OAuth2 인증 서버 | COCONUT',
+        seoDescription: 'SSO 솔루션 구축에 쓰는 OAuth2·OIDC 인증 서버 코코넛입니다. 사용자 로그인과 서버 간 API 인증, MFA, 토큰·세션·감사 기록을 관리합니다. 기존 회원 이전과 시범 연동, 도입 조건을 확인하세요.',
         headline: '흩어진 계정을 하나로.\nSSO 통합 인증 솔루션 COCONUT',
         category: 'SecurityApplication',
         problems: [

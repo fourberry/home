@@ -24,7 +24,8 @@
                         <a href="#process" @click="trackNavigation('process')">01 개발 과정</a>
                         <a href="#experience" @click="trackNavigation('experience')">02 적용 경험</a>
                         <a href="#principles" @click="trackNavigation('principles')">03 개발 기준</a>
-                        <a href="#questions" @click="trackNavigation('questions')">04 자주 묻는 질문</a>
+                        <a href="#adoption" @click="trackNavigation('adoption')">04 개발팀 도입</a>
+                        <a href="#questions" @click="trackNavigation('questions')">05 자주 묻는 질문</a>
                     </nav>
                 </div>
                 <!-- 기준의 층과 AI·사람의 역할 경계 — 페이지의 핵심 구조를 먼저 보여주는 도식 -->
@@ -116,7 +117,30 @@
             </div>
         </section>
 
-        <section id="questions" class="section section--alt">
+        <section id="adoption" class="section section--alt">
+            <div class="fb-split container">
+                <div v-reveal class="fb-split-side">
+                    <span class="eyebrow">Adoption · 개발팀 도입</span>
+                    <h2>
+                        우리 개발팀에도
+                        <br />
+                        같은 방식을 도입하려면.
+                    </h2>
+                </div>
+                <div>
+                    <p v-reveal class="ai-cases-intro">{{ aiWorkflow.adoptionIntro }}</p>
+                    <ol v-reveal class="ai-principles ai-adoption fb-stagger">
+                        <li v-for="item in aiWorkflow.adoption" :key="item.h">
+                            <span class="idx">{{ item.idx }}</span>
+                            <h3>{{ item.h }}</h3>
+                            <p>{{ item.body }}</p>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section id="questions" class="section">
             <div class="fb-split container">
                 <div class="fb-split-side">
                     <span class="eyebrow">FAQ · 자주 묻는 질문</span>
@@ -151,7 +175,7 @@ const crumbs = [
     { name: aiWorkflow.title, path: '/how-we-work/' },
 ]
 
-useFbSeo({ title: aiWorkflow.title, description: aiWorkflow.description, path: '/how-we-work/' })
+useFbSeo({ title: aiWorkflow.seoTitle, description: aiWorkflow.description, path: '/how-we-work/' })
 useFbJsonLd(faqJsonLd(aiWorkflowFaq))
 </script>
 
@@ -341,7 +365,7 @@ useFbJsonLd(faqJsonLd(aiWorkflowFaq))
     box-shadow: var(--shadow);
 }
 
-/* ---------- 개발 기준: 2×2 번호 카드 ---------- */
+/* ---------- 개발 기준·개발팀 도입: 2×2 번호 카드 ---------- */
 .ai-principles {
     list-style: none;
     margin: 0;
@@ -349,6 +373,9 @@ useFbJsonLd(faqJsonLd(aiWorkflowFaq))
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
+}
+.ai-principles.ai-adoption {
+    margin-top: 32px;
 }
 .ai-principles li {
     padding: clamp(24px, 2.5vw, 32px) clamp(22px, 2.5vw, 30px);

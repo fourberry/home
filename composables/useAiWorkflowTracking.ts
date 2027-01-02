@@ -4,7 +4,7 @@ export const useAiWorkflowTracking = () => {
     const trackEntry = (location: 'home_section' | 'footer') => {
         useTrackEvent('ai_workflow_link_click', { link_location: location })
     }
-    const trackNavigation = (destination: 'process' | 'experience' | 'principles' | 'questions' | 'work') => {
+    const trackNavigation = (destination: 'process' | 'experience' | 'principles' | 'adoption' | 'questions' | 'work') => {
         useTrackEvent('ai_workflow_navigation', { destination })
     }
     const trackInquiry = (location: AiInquiryLocation) => {

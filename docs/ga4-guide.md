@@ -19,7 +19,7 @@ flowchart LR
 |---|---|---|---|
 | 소개 링크 클릭 | `ai_workflow_link_click` | `link_location`: `home_section`, `footer` | 어디의 소개 링크가 사용되는지 |
 | 페이지 방문 | `page_view` (기존) | 페이지 경로 `/how-we-work/` | 직접 방문과 검색 유입도 포함 |
-| 목차·수행 실적 클릭 | `ai_workflow_navigation` | `destination`: `process`, `experience`, `principles`, `questions`, `work` | 방문자가 찾아본 주제. 섹션을 읽었다는 증거는 아님 |
+| 목차·수행 실적 클릭 | `ai_workflow_navigation` | `destination`: `process`, `experience`, `principles`, `adoption`, `questions`, `work` | 방문자가 찾아본 주제. 섹션을 읽었다는 증거는 아님 |
 | 소개 페이지의 상담 클릭 | `contact_cta_click` | `inquiry_source`: `how_we_work`, `inquiry_location`: `hero`, `cta_band` | 상담에 관심을 보인 단계 |
 | 필수 입력 검증을 통과한 전송 시도 | `contact_submit_attempt` | 위 상담 진입 값 | 실제 요청을 시도한 횟수. 입력 오류·단순 폼 방문은 제외 |
 | 문의 API 성공 응답 | `generate_lead` (기존 확장) | 위 상담 진입 값 + 기존 선택 항목 | 홈페이지 문의 접수 성공. 계약·매출·최종 메일 전달 성공과는 구분 |

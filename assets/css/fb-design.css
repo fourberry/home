@@ -154,6 +154,9 @@ img{max-width:100%;display:block}
 .hero-visual img{width:100%;height:100%;min-height:0;object-fit:contain;contain:size;aspect-ratio:auto;animation:hero-fade .8s 2.5s ease-out both}
 .hero-visual.live img{animation:none;opacity:0}
 .hero-visual canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 끌어서 돌리기: 세로로 미는 터치는 페이지 스크롤에 양보합니다(pan-y). 지우면 모바일에서 스크롤이 막힙니다. */
+.hero-visual.live{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hero-visual.live:active{cursor:grabbing}
 /* 등장은 CSS 만으로 재생되므로 JS 가 실패해도 본문이 보입니다. */
 .hero-fade{animation:hero-fade .8s .55s ease-out both}
 @keyframes hero-rise{from{transform:translateY(105%)}}

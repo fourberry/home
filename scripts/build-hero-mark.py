@@ -37,7 +37,7 @@ def kind(x, y):
     return SKY if g > 96 else NAVY
 
 
-def edge_distance(x, y, k, limit=14):
+def edge_distance(x, y, k, limit=30):
     r = 0.5
     while r < limit:
         if any(kind(x + c * r, y + s * r) != k for c, s in RING):
@@ -46,17 +46,55 @@ def edge_distance(x, y, k, limit=14):
     return limit
 
 
-# 1) 큰 구슬부터 작은 구슬 순으로 로고 안을 채웁니다.
-beads = []  # x, y, 반지름, 종류, 가장자리까지 거리
+# 1) 정면에서 보이는 구슬: 큰 것부터 작은 것 순으로 로고 안을 채웁니다.
+front = []  # x, y, 반지름, 종류
 for radius, tries in SIZES:
     for _ in range(tries):
         x, y = random.uniform(0, W), random.uniform(0, H)
         k = kind(x, y)
-        if not k or any((x - b[0]) ** 2 + (y - b[1]) ** 2 < (radius + b[2] + 0.12) ** 2 for b in beads):
+        if not k or any((x - b[0]) ** 2 + (y - b[1]) ** 2 < (radius + b[2] + 0.12) ** 2 for b in front):
             continue
-        e = edge_distance(x, y, k)
-        if e >= radius * 0.86:
-            beads.append((x, y, radius, k, e))
+        if edge_distance(x, y, k) >= radius * 0.86:
+            front.append((x, y, radius, k))
+
+# 2) 로고를 입체로 부풀립니다. 로고 안에 꽉 차는 원들을 공으로 보고, 그 공들의 겉면에 구슬을 올립니다.
+balls = []  # x, y, 반지름, 종류
+for cy in range(H):
+    for cx in range(W):
+        k = kind(cx, cy)
+        if k:
+            balls.append((cx, cy, edge_distance(cx, cy, k), k))
+balls.sort(key=lambda b: -b[2])
+kept = []
+for b in balls:  # 더 큰 공 안에 들어가는 공은 모양에 영향이 없으므로 버립니다.
+    if b[2] > 1.5 and not any(c[3] == b[3] and c[2] + 0.4 >= b[2] + math.hypot(b[0] - c[0], b[1] - c[1]) for c in kept):
+        kept.append(b)
+balls = kept
+
+
+def height(x, y, radius, k):
+    """(x, y) 에서 겉면까지의 높이. 구슬이 겉면 밖으로 나가지 않도록 반지름만큼 안쪽으로 잡습니다."""
+    return math.sqrt(max([0] + [(b[2] - radius) ** 2 - (x - b[0]) ** 2 - (y - b[1]) ** 2 for b in balls if b[3] == k and b[2] > radius]))
+
+
+def touches(x, y, z, radius):
+    return any((x - b[0]) ** 2 + (y - b[1]) ** 2 + (z - b[2]) ** 2 < (radius + b[3] + 0.12) ** 2 for b in beads)
+
+
+beads = []  # x, y, z, 반지름, 종류
+for x, y, radius, k in front:
+    beads.append((x, y, height(x, y, radius, k), radius, k))
+for x, y, z, radius, k in beads[:]:  # 뒷면은 앞면을 뒤집어 씁니다. 가장자리 구슬은 하나로 충분합니다.
+    if z > radius * 0.6 and not touches(x, y, -z, radius):
+        beads.append((x, y, -z, radius, k))
+for radius, tries in ((4.2, 4000), (3.4, 5000), (2.7, 6000), (2.1, 7000), (1.6, 7000)):  # 비어 있는 옆면
+    usable = [b for b in balls if b[2] > radius + 1]
+    for bx, by, size, k in random.choices(usable, weights=[b[2] ** 2 for b in usable], k=tries):
+        up, turn = random.uniform(-0.8, 0.8), random.uniform(0, 2 * math.pi)
+        flat = math.sqrt(1 - up * up)
+        x, y, z = (bx + (size - radius) * flat * math.cos(turn), by + (size - radius) * flat * math.sin(turn), (size - radius) * up)
+        if abs(z) >= height(x, y, radius, k) - 0.3 and not touches(x, y, z, radius):
+            beads.append((x, y, z, radius, k))
 
 n = len(beads)
 near = [[] for _ in beads]
@@ -64,11 +102,11 @@ links = []
 
 
 def dist(i, j):
-    return math.hypot(beads[i][0] - beads[j][0], beads[i][1] - beads[j][1])
+    return math.dist(beads[i][:3], beads[j][:3])
 
 
 def gap(i, j):
-    return dist(i, j) - beads[i][2] - beads[j][2]
+    return dist(i, j) - beads[i][3] - beads[j][3]
 
 
 def link(i, j):
@@ -78,14 +116,14 @@ def link(i, j):
         links.append((i, j))
 
 
-# 2) 가까운 구슬끼리 잇고, 떨어져 있는 하늘색·남색 영역 사이에는 다리를 놓습니다.
+# 3) 가까운 구슬끼리 잇고, 떨어져 있는 하늘색·남색 영역 사이에는 다리를 놓습니다.
 for i in range(n):
     for j in range(i + 1, n):
-        if beads[i][3] == beads[j][3] and gap(i, j) < 1.25:
+        if beads[i][4] == beads[j][4] and gap(i, j) < 2.2:
             link(i, j)
 
 used = set()
-for g, i, j in sorted((gap(i, j), i, j) for i in range(n) for j in range(n) if beads[i][3] == SKY and beads[j][3] == NAVY):
+for g, i, j in sorted((gap(i, j), i, j) for i in range(n) for j in range(n) if beads[i][4] == SKY and beads[j][4] == NAVY):
     if g > 7 or len(used) > 11:
         break
     if i not in used and j not in used:
@@ -93,9 +131,9 @@ for g, i, j in sorted((gap(i, j), i, j) for i in range(n) for j in range(n) if b
         link(i, j)
 
 
-# 3) 하늘색 중심에서 각 구슬까지의 경로 — 빛이 퍼지는 순서입니다.
+# 4) 하늘색 앞면 중심에서 각 구슬까지의 경로 — 빛이 퍼지는 순서입니다.
 def spread():
-    sky = [i for i in range(n) if beads[i][3] == SKY]
+    sky = [i for i in range(n) if beads[i][4] == SKY and beads[i][2] > 0]
     cx = sum(beads[i][0] for i in sky) / len(sky)
     cy = sum(beads[i][1] for i in sky) / len(sky)
     start = min(sky, key=lambda i: math.hypot(beads[i][0] - cx, beads[i][1] - cy))
@@ -121,15 +159,14 @@ while True:
     _, i, j = min((dist(i, j), i, j) for i in lost for j in range(n) if not math.isinf(depth[j]))
     link(i, j)
 
-rows = []
-for i, (x, y, r, k, e) in enumerate(beads):
-    bulge = math.sqrt(max(0, 14**2 - (14 - min(e, 14)) ** 2)) * (0.9 if k == NAVY else 0.945)
-    rows.append([round(x - W / 2, 2), round(y - H / 2, 2), round(bulge, 2), r, k, round(depth[i], 1), parent[i]])
+rows = [[round(x - W / 2, 2), round(y - H / 2, 2), round(z, 2), r, k, round(depth[i], 1), parent[i]] for i, (x, y, z, r, k) in enumerate(beads)]
 
 (ROOT / 'data/hero-mark.json').write_text(json.dumps({'beads': rows, 'links': links}, separators=(',', ':')) + '\n', encoding='utf-8')
 
-lines = ''.join(f'M{rows[i][0]} {rows[i][1]}L{rows[j][0]} {rows[j][1]}' for i, j in links)
-circles = ''.join(f'<circle cx="{x}" cy="{y}" r="{round(r * 0.9, 2)}" fill="url(#{"n" if k == NAVY else "s"})"/>' for x, y, z, r, k, *_ in sorted(rows, key=lambda b: b[2]))
+# 정지 그림에는 정면에서 보이는 구슬만 넣습니다.
+shown = len(front)
+lines = ''.join(f'M{rows[i][0]} {rows[i][1]}L{rows[j][0]} {rows[j][1]}' for i, j in links if i < shown and j < shown)
+circles = ''.join(f'<circle cx="{x}" cy="{y}" r="{round(r * 0.9, 2)}" fill="url(#{"n" if k == NAVY else "s"})"/>' for x, y, z, r, k, *_ in sorted(rows[:shown], key=lambda b: b[2]))
 
 
 def gradient(name, light, base, shade):

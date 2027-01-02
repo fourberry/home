@@ -20,7 +20,8 @@ import { fbFaq } from '~/data/faq'
 import { SITE_DESCRIPTION } from '~/data/company'
 
 useFbSeo({
-    title: '홈',
+    title: '포베리(FOURBERRY) | 시스템 구축·유지보수(SI·SM)와 AI 활용 개발',
+    titleOnly: true,
     description: SITE_DESCRIPTION,
     path: '/',
 })

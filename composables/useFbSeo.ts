@@ -3,6 +3,8 @@ import { SITE_NAME, SITE_OG_IMAGE, SITE_TITLE_SUFFIX, SITE_URL, withSlash } from
 export interface FbSeoOptions {
     /** <title> 앞부분. 뒤에 SITE_TITLE_SUFFIX 가 자동으로 붙습니다. 25~35자 권장 */
     title: string
+    /** true 면 SITE_TITLE_SUFFIX 를 붙이지 않고 title 을 그대로 씁니다. 회사명이 앞에 오는 홈에서만 씁니다 */
+    titleOnly?: boolean
     /** 검색결과에 그대로 노출되는 요약문. 80~120자 권장 */
     description: string
     /** 슬래시로 시작하는 경로. 홈은 '/'. canonical · og:url 이 여기서 만들어집니다 */
@@ -23,10 +25,12 @@ export const useFbSeo = (opts: FbSeoOptions) => {
     // 슬래시를 빼면 canonical 이 301 되는 주소를 가리키게 되어 신호가 충돌합니다.
     const url = SITE_URL + withSlash(opts.path)
     const image = SITE_URL + (opts.image || SITE_OG_IMAGE)
-    const fullTitle = `${opts.title} | ${SITE_TITLE_SUFFIX}`
+    const fullTitle = opts.titleOnly ? opts.title : `${opts.title} | ${SITE_TITLE_SUFFIX}`
 
     useHead({
         title: opts.title,
+        // null 이면 nuxt.config 의 전역 titleTemplate(접미사)을 이 페이지에서만 끕니다.
+        ...(opts.titleOnly ? { titleTemplate: null } : {}),
         link: [{ rel: 'canonical', href: url }],
         meta: [
             { name: 'description', content: opts.description },

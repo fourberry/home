@@ -49,7 +49,10 @@
                 <ul class="fb-problems">
                     <li>여러 시스템에 흩어진 업무를 하나로 통합하고 싶습니다.</li>
                     <li>오래된 시스템을 차세대 시스템으로 다시 만들어야 합니다.</li>
-                    <li>서비스를 멈출 수 없는 상태에서 데이터베이스를 옮겨야 합니다.</li>
+                    <li>
+                        서비스를 멈출 수 없는 상태에서 데이터베이스를 옮겨야 합니다.
+                        <NuxtLink to="/work/donghang/">무중단 DB 전환 사례 보기</NuxtLink>
+                    </li>
                     <li>구축은 끝났는데 운영과 유지보수를 맡아줄 업체를 찾고 있습니다.</li>
                     <li>규제·인증 요건에 맞춘 시스템을 새로 갖춰야 합니다.</li>
                     <li>웹과 모바일 앱, 관리자 사이트를 한 번에 만들어야 합니다.</li>
@@ -219,3 +222,11 @@ useFbJsonLd([
     faqJsonLd(faq),
 ])
 </script>
+
+<style scoped>
+.fb-problems a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+</style>

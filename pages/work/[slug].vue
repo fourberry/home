@@ -116,8 +116,12 @@ if (!found) {
 const project = found
 const hasDetailedScope = project.scope.some(item => typeof item !== 'string')
 
-// 같은 화면에 자기 자신이 다시 나오지 않게 걸러내고 3건만 보여줍니다.
-const others = computed(() => fbProjects.filter(p => p.id !== project.id).slice(0, 3))
+// 목록에서 현재 실적 다음 3건을 보여주고, 끝에 닿으면 처음으로 돌아갑니다.
+// 항상 앞 3건만 고르면 뒤쪽 실적은 추천에서 계속 빠져 내부 링크를 받지 못합니다.
+const others = computed(() => {
+    const index = fbProjects.indexOf(project)
+    return [...fbProjects.slice(index + 1), ...fbProjects.slice(0, index)].slice(0, 3)
+})
 
 const crumbs = [
     { name: '홈', path: '/' },

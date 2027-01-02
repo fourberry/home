@@ -97,7 +97,7 @@ export const linkberryTool: FbSolution = {
     ko: '베리링커',
     tag: 'BETA · Windows · SSH / SFTP',
     image: '/images/solutions/linkberry/mark.svg',
-    desc: '개발자와 서버 관리자를 위한 Windows 원격 접속 도구입니다. SSH 터미널과 SFTP 파일 작업부터 Markdown 메모·이미지·다이어그램을 담은 작업 기록까지 한 앱에서 관리합니다. 현재 사내 사용과 피드백을 중심으로 검증 중인 베타 버전입니다.',
+    desc: '개발자와 서버 관리자를 위한 Windows용 SSH·SFTP 클라이언트입니다. 원격 서버의 터미널과 파일 작업부터 Markdown 메모·이미지·다이어그램을 담은 작업 기록까지 한 앱에서 관리합니다. 현재 사내 사용과 피드백을 중심으로 검증 중인 베타 버전입니다.',
     feats: [
         { t: 'SSH 터미널', d: '여러 서버 연결을 탭과 분할 화면으로 확인합니다.' },
         { t: 'SFTP 파일 작업', d: '원격 파일을 탐색·전송·편집하고 우클릭이나 F2로 이름을 변경합니다.' },
@@ -108,8 +108,9 @@ export const linkberryTool: FbSolution = {
         { t: '메모 간 연결 · PDF', d: '관련 메모를 제목 변경에도 유지되는 링크로 연결하고 이미지·표·다이어그램을 PDF로 저장합니다.' },
         { t: '기록 보관과 복원', d: '메모·이미지를 묶어 백업·가져오기하고 앱 내부 메모의 휴지통·수정 이력에서 복원합니다.' },
     ],
-    seoTitle: 'BerryLinker 베타 — Windows SSH·SFTP와 Markdown 메모',
-    seoDescription: `BerryLinker Windows ${release.version}의 SSH·SFTP, Markdown 메모, 이미지 편집, Mermaid, PDF 저장과 메모 연결을 살펴보세요. 실제 예시 화면과 백업·복원 안내, 베타 제한을 확인하고 다운로드할 수 있습니다.`,
+    seoTitle: 'Windows SSH·SFTP 클라이언트 BerryLinker (베타)',
+    seoDescription:
+        'BerryLinker(베리링커)는 SSH 클라이언트와 SFTP 파일 관리, Markdown 작업 메모를 한 앱에서 쓰는 Windows 베타 프로그램입니다. 실제 화면과 설치 환경, 백업 안내와 베타 제한을 확인하고 내려받을 수 있습니다.',
     headline: '서버 접속부터 작업 기록까지,\n하나의 작업 공간에서.',
     category: 'DeveloperApplication',
     problems: ['여러 서버의 터미널과 파일 작업을 함께 확인하고 싶을 때', '자주 사용하는 서버 접속 정보를 폴더로 정리하고 싶을 때'],

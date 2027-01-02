@@ -43,7 +43,7 @@
                     <div class="lbl">핵심 기술영역 · Core Areas</div>
                 </div>
                 <div class="as">
-                    <div v-countup class="num">6</div>
+                    <div v-countup class="num">8</div>
                     <div class="lbl">함께한 고객사 · Clients</div>
                 </div>
             </div>

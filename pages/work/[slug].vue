@@ -71,7 +71,7 @@
             <div class="fb-prose fb-prose--narrow container">
                 <span class="eyebrow">Note · 용어 풀이</span>
                 <h2>{{ project.domainTitle }}</h2>
-                <p>{{ project.domainBody }}</p>
+                <p class="fb-pre">{{ project.domainBody }}</p>
             </div>
         </section>
 

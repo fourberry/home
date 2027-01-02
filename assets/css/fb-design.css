@@ -87,6 +87,22 @@ img{max-width:100%;display:block}
 /* 모바일 메뉴가 열리면 헤더 뒤 배경이 비쳐 메뉴(불투명)와 톤이 어긋납니다.
    열린 동안에는 헤더도 불투명 처리하고 하단 경계선을 살립니다. */
 .site-header.menu-open{background:var(--bg);border-bottom-color:var(--line)}
+/* 홈 전용: 헤더를 인트로 위에 겹치고(-71px = 헤더 높이), 인트로 위에 있는 동안만 어두운 배경용 색을 씁니다.
+   남색 로고가 묻히지 않도록 푸터처럼 흰 바탕을 깝니다. */
+.site-header.over-hero{margin-bottom:-71px}
+.site-header.over-hero .fb-mark{box-sizing:content-box;padding:5px 9px;border-radius:9px;background-origin:content-box;transition:background-color .3s}
+.site-header.on-dark{background:transparent;backdrop-filter:none;border-bottom-color:transparent;color:var(--ink-fg)}
+.site-header.on-dark.scrolled{background:color-mix(in srgb,var(--ink-bg) 93%,transparent);backdrop-filter:blur(14px)}
+.site-header.on-dark .fb-mark{background-color:#fff}
+.site-header.on-dark .brand:hover{color:var(--ink-fg)}
+.site-header.on-dark .nav-links a{color:var(--ink-fg2)}
+.site-header.on-dark .nav-links a:hover{color:#fff}
+.site-header.on-dark .nav-links a::after{background:var(--ink-accent)}
+.site-header.on-dark .nav-contact{background:transparent;border-color:rgba(255,255,255,.34);color:#fff}
+.site-header.on-dark .nav-contact:hover{background:#fff;color:var(--accent)}
+.site-header.on-dark .nav-toggle{border-color:var(--ink-line)}
+.site-header.on-dark .nav-toggle span{background:var(--ink-fg)}
+.site-header.on-dark :focus-visible{outline-color:var(--ink-accent)}
 .nav{height:70px;display:flex;align-items:center;justify-content:space-between}
 .brand{font-family:var(--font-disp);font-weight:700;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
 .brand:hover{color:var(--ink)}
@@ -109,21 +125,41 @@ img{max-width:100%;display:block}
 .mobile-menu .btn{margin-top:16px;justify-content:center}
 
 /* ---------- hero ---------- */
-.hero{padding:clamp(56px,8vw,104px) 0 clamp(48px,6vw,84px);position:relative}
-.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,64px);align-items:center}
-.hero h1{font-size:clamp(34px,5.6vw,72px);line-height:1.06;letter-spacing:-.035em}
-.hero h1 .accentword{color:var(--accent)}
-.hero .tagline{font-family:var(--font-disp);font-size:clamp(15px,1.6vw,19px);color:var(--ink-2);margin-top:26px;font-weight:500;letter-spacing:0}
-.hero .sub{margin-top:14px;font-size:clamp(15px,1.5vw,17px);color:var(--ink-2);max-width:480px}
-.hero-actions{margin-top:36px;display:flex;gap:12px;flex-wrap:wrap}
-.hero-stats{margin-top:48px;display:flex;gap:clamp(20px,4vw,44px);border-top:1px solid var(--line);padding-top:26px}
-.hero-stats .stat .num{font-family:var(--font-disp);font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.03em;color:var(--ink)}
-.hero-stats .stat .lbl{font-size:12.5px;color:var(--ink-3);margin-top:4px}
-.hero-visual{position:relative;aspect-ratio:4/5;border-radius:var(--radius-l);overflow:hidden}
-.hero-badge{position:absolute;z-index:2;bottom:18px;left:18px;right:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px}
-.hero-badge .hb-mark{width:40px;height:40px;flex:none;border-radius:var(--radius-s);background:var(--accent-2);color:var(--accent);display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:13px}
-.hero-badge .hb-t{font-size:14px;font-weight:600}
-.hero-badge .hb-s{font-size:12.5px;color:var(--ink-3)}
+/* 남색 배경·버튼·포커스 색은 .section--ink 를 그대로 씁니다. 위쪽 71px 은 겹쳐 있는 헤더 높이입니다. */
+.hero{position:relative;overflow:hidden;padding:calc(71px + clamp(40px,5vw,72px)) 0 clamp(40px,4.4vw,64px);background:radial-gradient(ellipse 46% 62% at 76% 44%,#0e3a6b 0%,rgba(14,58,107,0) 100%),var(--ink-bg)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;grid-template-areas:"copy visual" "stats badge";gap:44px clamp(28px,5vw,64px)}
+.hero-copy{grid-area:copy;align-self:center}
+.hero-copy,.hero-stats,.hero-badge{position:relative;z-index:1}
+.hero h1{margin-top:22px;font-size:clamp(34px,5.6vw,72px);line-height:1.1;letter-spacing:-.035em}
+/* 한 줄씩 아래에서 올라오도록 줄마다 가려 둡니다. padding/margin 은 받침이 잘리지 않게 하는 여유입니다. */
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.hero h1 .ln>span{display:inline-block;animation:hero-rise .95s cubic-bezier(.2,.7,.2,1) both}
+.hero h1 .ln:nth-child(2)>span{animation-delay:.13s}
+.hero h1 .ln:nth-child(3)>span{animation-delay:.26s}
+.hero h1 .accentword{color:transparent;background:linear-gradient(100deg,var(--ink-accent) 0 42%,#fff 50%,var(--ink-accent) 58% 100%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:hero-sweep 1.5s 1.5s ease-in-out both}
+.hero .tagline{font-family:var(--font-disp);font-size:clamp(15px,1.6vw,19px);color:var(--ink-fg);margin-top:24px;font-weight:500;letter-spacing:0}
+.hero .sub{margin-top:14px;font-size:clamp(15px,1.5vw,17px);color:var(--ink-fg2);max-width:480px;word-break:keep-all}
+.hero-actions{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn-primary{background:#fff;color:var(--accent)}
+.hero .btn-primary:hover{background:#dcebfa;color:var(--accent)}
+.hero-stats,.hero-badge{border-top:1px solid var(--ink-line);padding-top:24px}
+.hero-stats{grid-area:stats;display:flex;gap:clamp(20px,4vw,44px)}
+.hero-stats .stat .num{font-family:var(--font-disp);font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.03em;color:var(--ink-fg)}
+.hero-stats .stat .lbl{font-size:12.5px;color:var(--ink-fg2);margin-top:4px}
+.hero-badge{grid-area:badge}
+.hero-badge .hb-t{font-size:15px;font-weight:600;word-break:keep-all}
+.hero-badge .hb-s{font-size:13px;color:var(--ink-fg2);margin-top:2px}
+/* 로고 그래픽(FbHeroMark.vue) — canvas 는 인트로 전체를 덮으므로 .hero-visual 에 position 을 주면 안 됩니다. */
+.hero-visual{grid-area:visual;min-height:520px;display:grid}
+.hero-visual img{width:100%;height:100%;min-height:0;object-fit:contain;contain:size;aspect-ratio:auto;animation:hero-fade .8s 2.5s ease-out both}
+.hero-visual.live img{animation:none;opacity:0}
+.hero-visual canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 등장은 CSS 만으로 재생되므로 JS 가 실패해도 본문이 보입니다. */
+.hero-fade{animation:hero-fade .8s .55s ease-out both}
+@keyframes hero-rise{from{transform:translateY(105%)}}
+@keyframes hero-sweep{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes hero-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero h1 .ln>span,.hero h1 .accentword,.hero-fade,.hero-visual img{animation:none}}
 
 /* ---------- partners marquee ---------- */
 .marquee-wrap{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -359,15 +395,10 @@ img{max-width:100%;display:block}
   .nav-toggle{display:flex}
   .mobile-menu{display:flex}
   .scroll-top{display:grid}
-  /* 모바일에서 스티키 헤더 바로 아래 여백이 과해 보여 상단 패딩을 줄입니다 */
-  .hero{padding-top:clamp(20px,5vw,32px)}
-  .hero-grid{grid-template-columns:1fr}
-  .hero-visual{aspect-ratio:16/10;order:-1}
-  /* 모바일에서는 배지가 이미지를 가리지 않도록 이미지 아래 정상 흐름으로 내립니다.
-     hero-visual 은 이미지만 담아 비율/클리핑을 유지하고, 배지는 그 밖으로 뺍니다. */
-  .hero-visual{aspect-ratio:auto;overflow:visible;background:none}
-  .hero-visual .slot-img{position:relative;aspect-ratio:16/10;height:auto;border-radius:var(--radius-l)}
-  .hero-badge{position:static;margin-top:14px;left:auto;right:auto;bottom:auto}
+  /* 모바일은 제목을 먼저 보여 주고 그래픽을 그 아래에 둡니다. */
+  .hero{padding-top:calc(71px + 24px);background:radial-gradient(ellipse 90% 34% at 50% 66%,#0e3a6b 0%,rgba(14,58,107,0) 100%),var(--ink-bg)}
+  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "visual" "badge" "stats";row-gap:24px}
+  .hero-visual{min-height:0;height:min(92vw,420px)}
   .about-grid{grid-template-columns:1fr}
   .about-stats{grid-template-columns:1fr 1fr}
   .about-stats .as:nth-child(2){border-right:0}
@@ -388,7 +419,7 @@ img{max-width:100%;display:block}
 @media (max-width:560px){
   .container{padding:0 18px}
   .nav-contact{display:none}
-  .hero-stats{flex-wrap:wrap;gap:20px 32px}
+  .hero-stats{flex-wrap:wrap;gap:20px 24px}
   .work-grid,.val-grid,.culture-grid{grid-template-columns:1fr}
   .form-row{grid-template-columns:1fr}
   .about-stats{grid-template-columns:1fr}

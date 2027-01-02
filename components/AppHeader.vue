@@ -1,5 +1,5 @@
 <template>
-    <header class="site-header" :class="{ scrolled, 'menu-open': open }">
+    <header class="site-header" :class="{ scrolled, 'menu-open': open, 'over-hero': isHome, 'on-dark': isHome && !heroPassed && !open }">
         <div class="container nav">
             <NuxtLink class="brand" to="/" aria-label="FOURBERRY 홈" @click="close">
                 <span class="fb-mark" role="img" aria-label="FOURBERRY 로고"></span>FOURBERRY
@@ -44,4 +44,9 @@ const menu = [
 
 // 열림·스크롤 상태와 리스너는 BrandHeader 와 공유합니다 (composables/useSiteHeader.ts).
 const { open, scrolled, close } = useSiteHeader()
+
+// 홈에서는 헤더가 남색 인트로 위에 겹칩니다. 하위 페이지는 항상 밝은 헤더입니다.
+const route = useRoute()
+const isHome = computed(() => route.path === '/')
+const heroPassed = useHeroPassed()
 </script>

@@ -36,3 +36,6 @@ export const useSiteHeader = () => {
 
     return { open, scrolled, close }
 }
+
+/** 홈 인트로(FbHero)가 헤더 위로 지나갔는지. FbHero 가 기록하고 AppHeader 가 읽습니다. */
+export const useHeroPassed = () => useState('hero-passed', () => false)
